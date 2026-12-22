@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-time="daytime">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#6ca5cf" id="theme-color-meta" />
+    <title>Date Randomizer — SF &amp; Bay Area</title>
+    <link rel="icon" type="image/jpeg" href="./assets/mascot.jpg?v=chonkers" />
+    <link rel="apple-touch-icon" href="./assets/mascot.jpg?v=chonkers" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Date Randomizer" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="A cute Studio Ghibli-style SF & Bay Area Date Randomizer."
+    />
+
+    <!-- Storybook typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Painted Ghibli Scenic Backdrops (crossfaded by time of day) -->
+    <div class="scenery" aria-hidden="true">
+      <div class="scenery__layer scenery__layer--day"></div>
+      <div class="scenery__layer scenery__layer--night"></div>
+      <div class="scenery__glaze"></div>
+      <canvas id="atmosphere-canvas" class="scenery__particles"></canvas>
+    </div>
+
+    <main class="shell">
+      <!-- Minimal Storybook Header -->
+      <header class="masthead">
+        <div class="masthead__brand">
+          <div class="masthead__medallion">
+            <img
+              src="./assets/mascot.jpg?v=chonkers"
+              alt="Cartoon Chonkers, the giant golden-blond Steller sea lion lounging on a Pier 39 wooden dock"
+              width="72"
+              height="72"
+              decoding="async"
+            />
+          </div>
+          <div class="masthead__titles">
+            <p class="masthead__eyebrow">SF &amp; Bay Area</p>
+            <h1 class="masthead__heading">Date Randomizer</h1>
+          </div>
+        </div>
+      </header>
+
+      <!-- Criteria & Actions Panel -->
+      <section class="panel controls-panel" aria-label="Date criteria and actions">
+        <div class="controls-grid">
+          <!-- Where Toggle -->
+          <fieldset class="filter-group">
+            <legend class="filter-group__label">
+              <svg
+                class="icon icon--sm"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              Where to wander
+            </legend>
+            <div class="segmented" role="radiogroup" aria-label="Location filter">
+              <label class="segmented__option">
+                <input type="radio" name="where" value="sf" checked />
+                <span class="segmented__face">SF Only</span>
+              </label>
+              <label class="segmented__option">
+                <input type="radio" name="where" value="bay-area" />
+                <span class="segmented__face">General Bay Area</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Time of Day Toggle -->
+          <fieldset class="filter-group">
+            <legend class="filter-group__label">
+              <svg
+                class="icon icon--sm"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              Time of day
+            </legend>
+            <div
+              class="segmented segmented--three"
+              role="radiogroup"
+              aria-label="Time of day filter"
+            >
+              <label class="segmented__option">
+                <input type="radio" name="time" value="daytime" checked />
+                <span class="segmented__face">
+                  <span class="segmented__emoji" aria-hidden="true">☀️</span>
+                  Daytime
+                </span>
+              </label>
+              <label class="segmented__option">
+                <input type="radio" name="time" value="nighttime" />
+                <span class="segmented__face">
+                  <span class="segmented__emoji" aria-hidden="true">🌙</span>
+                  Nighttime
+                </span>
+              </label>
+              <label class="segmented__option">
+                <input type="radio" name="time" value="both" />
+                <span class="segmented__face">
+                  <span class="segmented__emoji" aria-hidden="true">✨</span>
+                  Both
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Primary & Surprise Action Buttons -->
+        <div class="cta-row">
+          <button type="button" class="btn btn--primary" id="randomize-btn">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+              <path d="m18 2 4 4-4 4" />
+              <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+              <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+              <path d="m18 14 4 4-4 4" />
+            </svg>
+            <span>Pick a Date</span>
+          </button>
+
+          <button type="button" class="btn btn--surprise" id="surprise-btn">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+              <path d="M20 3v4" />
+              <path d="M22 5h-4" />
+              <path d="M4 17v2" />
+              <path d="M5 18H3" />
+            </svg>
+            <span>Surprise Me w/ a New Idea</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Single Result Postcard Stage -->
+      <section
+        class="postcard-stage"
+        aria-live="polite"
+        aria-atomic="true"
+        id="postcard-stage"
+      >
+        <!-- Welcome State -->
+        <article class="postcard postcard--welcome" id="welcome-card">
+          <div class="postcard__corners" aria-hidden="true"></div>
+          <div class="welcome-art">
+            <img
+              src="./assets/mascot.jpg?v=chonkers"
+              alt="Cartoon Chonkers, the giant golden-blond Steller sea lion lounging on a Pier 39 wooden dock"
+              width="210"
+              height="210"
+            />
+          </div>
+          <h2 class="welcome-title">Ready for a little adventure?</h2>
+          <p class="welcome-copy">
+            Choose your vibe above and tap <strong>Pick a Date</strong> or
+            <strong>Surprise Me w/ a New Idea</strong>.
+          </p>
+        </article>
+
+        <!-- Single Drawn Date Idea Postcard -->
+        <article class="postcard postcard--result" id="result-card" hidden>
+          <div class="postcard__corners" aria-hidden="true"></div>
+
+          <div class="postcard__top">
+            <span class="stamp" id="card-stamp">From Your Sheet</span>
+            <span class="postcard__serial" id="card-serial">Mystery Pick</span>
+          </div>
+
+          <h2 class="postcard__title" id="card-title">Date Idea Title</h2>
+
+          <div class="chip-row" id="card-chips"></div>
+
+          <div class="detail-block" id="card-location-block">
+            <div class="detail-block__header">
+              <span class="detail-block__label">
+                <svg
+                  class="icon icon--sm"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                Neighborhood &amp; Spot
+              </span>
+              <a
+                class="maps-link"
+                id="card-maps-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Maps ↗
+              </a>
+            </div>
+            <p class="detail-block__value" id="card-location"></p>
+          </div>
+
+          <div class="notes-box" id="card-notes-block">
+            <span class="notes-box__label">Notes &amp; Tips</span>
+            <p class="notes-box__text" id="card-notes"></p>
+          </div>
+
+          <!-- Two clear choices: Let's Do This! + Pick Another -->
+          <div class="postcard__actions" id="card-actions"></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Date Randomizer — SF & Bay Area",
+  "short_name": "Date Randomizer",
+  "description": "Studio Ghibli-inspired SF & Bay Area date idea randomizer.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#6ca5cf",
+  "theme_color": "#6ca5cf",
+  "icons": [
+    {
+      "src": "./assets/mascot.jpg?v=chonkers",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

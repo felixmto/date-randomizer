@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+__pycache__/
+*.pyc
+# Keep local-only CLI dev helpers out of the public GitHub Pages repo
+server.py
+scripts/sync_sheet.py
+assets/emblem.jpg
